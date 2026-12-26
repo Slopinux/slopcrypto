@@ -1,7 +1,7 @@
 # slopcrypto status
 
 Only verified facts, current state only: replace outdated text, do not add a log
-(AGENTS.md §2). Older evidence: [STATUS-ARCHIVE.md](../STATUS-ARCHIVE.md).
+(AGENTS.md §2). Older evidence: [STATUS-ARCHIVE.md](https://github.com/Slopinux/slopinux/blob/main/docs/STATUS-ARCHIVE.md).
 
 ## In progress
 
@@ -26,6 +26,6 @@ None recorded besides *Known problems* above.
 ## Next tasks
 
 1. Independent review (none so far).
-2. Move to its own repository ([the steps](../DECENTRALIZATION.md#moving-a-component), D-263).
+2. Move to its own repository ([the steps](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#moving-a-component), D-263).
    What has to change before the files are removed here is
-   [listed](../DECENTRALIZATION.md#what-still-ties-slopcrypto).
+   [listed](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#what-still-ties-slopcrypto).

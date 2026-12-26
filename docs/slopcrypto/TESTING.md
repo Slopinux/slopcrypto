@@ -1,7 +1,7 @@
 # slopcrypto tests
 
-Shared rules, deadlines and quality gates: [TESTING.md](../TESTING.md). Statements that cite
-STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](../STATUS-ARCHIVE.md).
+Shared rules, deadlines and quality gates: [TESTING.md](https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md). Statements that cite
+STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://github.com/Slopinux/slopinux/blob/main/docs/STATUS-ARCHIVE.md).
 
 - `make slopcrypto-test-run` (part of `make check`) — SHA-256, HMAC-SHA256 and
   PBKDF2-HMAC-SHA256 vectors (FIPS 180-4 SHA-256, RFC 4231 HMAC including the official
@@ -71,7 +71,7 @@ package. All of them use what is built from `slopcrypto/`, never the older `slop
 `slopcrypto-test.sh` reads `__errno_location` from the `libsloplibc.a` that the tests link, because
 there are no objects of `sloplibc` there.
 
-Here, `make split-test-slopcrypto` writes that repository and tries it ([TESTING.md](../TESTING.md)),
+Here, `make split-test-slopcrypto` writes that repository and tries it ([TESTING.md](https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md)),
 and `make run-test-sdk` boots it. `slopcrypto-test-slopcc` and `slopcrypto-test-ubsan-slopcc`, which
 run the suite on the build by `slopcc`, stay in Slopinux/slopinux with
 `scripts/tests/slopcrypto-branches-slopcc.txt`.
