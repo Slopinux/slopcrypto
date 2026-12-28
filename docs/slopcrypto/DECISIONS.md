@@ -454,6 +454,8 @@ Slopinux/slopinux; the rules and the index of these are in
   2. `make package-test` runs all vectors with exactly that library, and compares the conditional jumps in
      its objects with `scripts/tests/slopcrypto-branches-slopcc.txt`. That list is edited here from now on.
      [TESTING.md](TESTING.md#what-the-targets-run) says when the copy in Slopinux/slopinux goes.
+  3. The recipe accepts exactly `slopcc` 0.1.2, the version that `slopcc.release` pins. So who builds the package
+     from source gets the reviewed code. The price: a new `slopcc` needs a review and a new release here.
 - **Speed**, of `slopcrypto-test` on the build host, for one message of 1 MiB:
 
   | Compiler | AES-128-GCM | ChaCha20-Poly1305 |
@@ -472,9 +474,8 @@ Slopinux/slopinux; the rules and the index of these are in
     `slopcc` promises nothing about the timing of its code.
   - Nobody checked which copies of secret values stay in registers or on the stack.
   - The review is for `slopcc` 0.1.2. With another version the list may still pass, although a condition or a
-    shift count changed. So review the code again when `slopcc.release` changes. The recipe also accepts a
-    later 0.1 version, and a user who builds with that gets code that nobody reviewed.
+    shift count changed. So review the code again before `slopcc.release` and the recipe name another one.
 - **Alternatives:** no `-O1`: about five times slower, and the same jumps. GCC's library in the package:
   nobody could make it again on Slopinux. The list only in Slopinux/slopinux: then a release here would
-  not check the library that it publishes. Exactly `slopcc` 0.1.2 in the recipe: users would get only the
-  reviewed code, but every new `slopcc` would need a new release of this package.
+  not check the library that it publishes. Any `slopcc` 0.1 from 0.1.2 on in the recipe: no new release for
+  each `slopcc`, but whoever builds with a later one would get code that nobody reviewed.
