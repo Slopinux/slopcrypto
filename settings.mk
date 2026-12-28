@@ -19,3 +19,26 @@ ALL_TARGETS += $(RELEASE_LIBRARY:%=$(LIBDIR)/%)
 
 # The vectors and the Rust declarations as programs of the system.
 $(eval $(call BOOT_TEST,slopcrypto,tests/slopcrypto/boot.sl,slopcrypto-test slopcrypto-rust-test))
+
+# The library in the package is another build than the one that slopcrypto-test-run tests. So the
+# vectors run with exactly that library too, and slopcrypto-test.sh compares the conditional jumps in
+# its objects with the list for slopcc. The script finds them where a build has them.
+PACKAGE_TEST := $(BUILD)/test/package
+$(PACKAGE_TEST)/bin/slopcrypto-test: $(SLOPCRYPTO_TEST_OBJ) $(RECIPE_TREE)/lib/libslopcrypto.a \
+                                     $(SLOPLIBC_START) $(SLOPLIBC_LIB)
+	@rm -rf $(PACKAGE_TEST)
+	@mkdir -p $(@D) $(PACKAGE_TEST)/lib $(PACKAGE_TEST)/obj/slopcrypto/src
+	@cp $(RECIPE_TREE)/lib/libslopcrypto.a $(PACKAGE_TEST)/lib/
+	@cd $(PACKAGE_TEST)/obj/slopcrypto/src && $(AR) x $(abspath $(RECIPE_TREE)/lib/libslopcrypto.a)
+	@$(BUILD_STEP) $(LOGS)/link-slopcrypto-test-package.log \
+	    $(CC) $(LDFLAGS) -Wl,-Map=$@.map -o $@ $^
+	@$(BUILD_STEP) $(LOGS)/audit-slopcrypto-test-package.log \
+	    $(PYTHON) $(ELF_AUDIT) --map $@.map $@
+
+.PHONY: package-test
+CHECK_TARGETS += package-test
+package-test: $(PACKAGE_TEST)/bin/slopcrypto-test
+	@BUILD="$(PACKAGE_TEST)" SLOPLIBC_LIB="$(SLOPLIBC_LIB)" SLOPCRYPTO_TEST_BINS=slopcrypto-test \
+	    SLOPCRYPTO_TEST_ARCHIVES=libslopcrypto.a \
+	    SLOPCRYPTO_BRANCH_LIST=scripts/tests/slopcrypto-branches-slopcc.txt \
+	    scripts/tests/slopcrypto-test.sh
