@@ -440,3 +440,41 @@ Slopinux/slopinux; the rules and the index of these are in
 - **Consequences:** like the rest of slopcrypto this code has had no independent
   review and is never described as secure or production-ready (AGENTS.md §8a).
   Validation is recorded in STATUS.md.
+
+## slopcrypto-001 — `slopcc` compiles the package with `-O1`, and its jumps are checked here
+
+- **Date:** 2026-12-28 · **Status:** proposed for review. The owners decided that a package has a recipe and
+  that `slopcc` compiles this one (D-266 in Slopinux/slopinux, items 8 and 9). They left open whether
+  with `-O1`.
+- **Problem:** without `-O1` the library is very slow. With it, `slopcc` writes other code, and the reviewed
+  list of conditional jumps (D-149) was made from code without it.
+- **Choice:**
+  1. The recipe compiles every file with `-O1`. The SDK runs it with the `slopcc` 0.1.2 that `slopcc.release`
+     pins, and the release packs what it wrote (D-280 in Slopinux/slopinux).
+  2. `make package-test` runs all vectors with exactly that library, and compares the conditional jumps in
+     its objects with `scripts/tests/slopcrypto-branches-slopcc.txt`. That list is edited here from now on.
+     [TESTING.md](TESTING.md#what-the-targets-run) says when the copy in Slopinux/slopinux goes.
+- **Speed**, of `slopcrypto-test` on the build host, for one message of 1 MiB:
+
+  | Compiler | AES-128-GCM | ChaCha20-Poly1305 |
+  |---|---|---|
+  | `slopcc` | 0.7 MB/s | 9.8 MB/s |
+  | `slopcc -O1` | 3.7 MB/s | 57 to 60 MB/s |
+  | GCC, as in the SDK | 7 MB/s | 172 to 200 MB/s |
+
+- **Review of the code with `-O1`:** an agent compared the objects of both builds by `slopcc`.
+  - The functions of the list have the same 84 conditional jumps, and each still tests what the list
+    says.
+  - The 14 shifts of 128-bit numbers, which jump on the shift count, all have a constant count.
+  - The divisions are the same, in the same functions. So are the calls: all 99 of `slop_wipe` are kept.
+- **Limits:**
+  - This is no independent review of the cryptography, and there has been none. It says nothing about timing:
+    `slopcc` promises nothing about the timing of its code.
+  - Nobody checked which copies of secret values stay in registers or on the stack.
+  - The review is for `slopcc` 0.1.2. With another version the list may still pass, although a condition or a
+    shift count changed. So review the code again when `slopcc.release` changes. The recipe also accepts a
+    later 0.1 version, and a user who builds with that gets code that nobody reviewed.
+- **Alternatives:** no `-O1`: about five times slower, and the same jumps. GCC's library in the package:
+  nobody could make it again on Slopinux. The list only in Slopinux/slopinux: then a release here would
+  not check the library that it publishes. Exactly `slopcc` 0.1.2 in the recipe: users would get only the
+  reviewed code, but every new `slopcc` would need a new release of this package.

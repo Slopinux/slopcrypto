@@ -19,6 +19,18 @@ Only verified facts, current state only: replace outdated text, do not add a log
 - **Tests:** `slopcrypto-rust-test`: the layout of `Sha256Ctx` in C and Rust, and SHA-256 of "abc" through the crate (D-263); `slopcrypto-test` vectors: FIPS 180-4 SHA-256 (empty, abc, two-block, one-million-a), RFC 4231 HMAC cases 1-4/6 with the official case 4 message, RFC 7914 §11 PBKDF2-HMAC-SHA256 (c=1 and c=80000, dkLen=64), hashlib-computed PBKDF2 c=1/2/4096 and empty-salt, 40-byte and embedded-NUL outputs, error paths, getrandom and constant-time compare; FIPS 180-4 SHA-512 examples and padding boundaries; RFC 8032 §7.1 Ed25519 vectors (TEST 1, 2, 3, 1024, SHA(abc)), 64 OpenSSL cross-check vectors and the rejection cases of D-066; streaming SHA-512 in 1-, 63-, 127-, 129- and 1000-byte chunks; the curve constants against their definitions; signing into an overlapping buffer; the abort on an over-long reduction input; a disassembly check that the field select is branch-free and the scalar multiplication branches only on its loop; normal and UBSan-trap builds (0.16 s / 0.28 s); `make analyze` clean; report in `build/reports/slopcrypto-*.txt`; TLS primitives (D-094): the published vectors of FIPS 180-4, RFC 5869, RFC 8439, FIPS 197, the GCM specification and RFC 7748 (5.2 to 1,000 iterations, 6.1), OpenSSL/hashlib cross-checks (`tls-cases.h`, HKDF from OpenSSL's own HKDF), AEAD single-bit rejections, small-order X25519 values, streaming/round-trip/limit/overlap checks, untouched buffers after EINVAL, branch and call checks of 25 functions (ladder, scalar multiplication, field functions, S-box and helpers, AES encryption, GHASH, Poly1305 final, D-094); informational AEAD throughput lines; public-key primitives (D-110): RFC 5903 8.1/8.2 and RFC 6979 A.2.5/A.2.6 vectors, OpenSSL and exact-integer-model cross-checks (`pubkey-cases.h`) with the failure reason of every negative case, single-bit changes of signatures, messages and keys, the group law, and the ECDH path in the branch table; local VM run only so far, `make check` in CI
 - **Known problems:** not independently reviewed; PBKDF2 reuses the HMAC key state (D-060: 600,000 iterations 0.23 s on the host) and `slop_wipe` clears key material; Ed25519 and TLS-primitive timing independence is by construction (no secret-dependent branch or index) and branch-checked in the disassembly for the listed functions only, not measured (D-094 "Not guaranteed"); table-free AES-128-GCM is slow (about 6 MB/s, D-094); the P-256 ECDH path is constant time by construction only (D-110), ECDSA/RSA verification are not constant time (public data); the generic limb loops are slow (about 8 ms per P-384 verification under TCG)
 
+### SPAM package
+
+- **State:** UNIT-TESTED
+- **Implemented:** `include/slopcrypto.h` and `lib/libslopcrypto.a`, compiled by `slopcc` 0.1.2 with `-O1` and
+  the recipe ([slopcrypto-001](DECISIONS.md))
+- **Tests:** `make package-test` runs all vectors with the library of the package and compares its conditional
+  jumps with the list for `slopcc`; `make release` installs, updates and rolls back the package
+- **Missing:** the recipe did not run in SPAM's sandbox in QEMU yet
+  ([before a release](TESTING.md#before-a-release))
+- **Known problems:** slower than the library compiled by GCC, by about 2 times for AES-128-GCM and 3 times
+  for ChaCha20-Poly1305
+
 ## Known issues
 
 None recorded besides *Known problems* above.
@@ -26,9 +38,7 @@ None recorded besides *Known problems* above.
 ## Next tasks
 
 1. Independent review (none so far).
-2. A recipe with which `slopcc` compiles the package. `make release` has none yet and packages GCC's library,
-   but every official package is to be there as source and binary (D-266).
-   [sloplibc's](https://github.com/Slopinux/sloplibc/tree/main/recipe) is the example.
+2. The [step before a release](TESTING.md#before-a-release) in QEMU.
 3. Then the first release from this repository, 0.1.0. An owner sets the tag, signs the package and publishes it.
 4. In Slopinux/slopinux, make the SDK from a pinned release, and then remove the copy of these files
    ([what still ties them](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#what-still-ties-slopcrypto)).

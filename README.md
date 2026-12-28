@@ -21,7 +21,9 @@ a Slopinux component a file `slopcrypto.lock` does all that. The library calls f
 `sloplibc`, so a program links `$(SLOPLIBC_LIB)` after it.
 
 The SPAM package `slopcrypto` is for programs that are built on Slopinux. It has
-`include/slopcrypto.h` and `lib/libslopcrypto.a`.
+`include/slopcrypto.h` and `lib/libslopcrypto.a`, compiled by `slopcc` with the package's own
+recipe. That library is slower than the one in the SDK, which GCC compiles
+([slopcrypto-001](docs/slopcrypto/DECISIONS.md)).
 
 ## Working on it
 
