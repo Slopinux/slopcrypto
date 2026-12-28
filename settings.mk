@@ -9,9 +9,9 @@ RELEASE_LIBRARY := libslopcrypto.a libslopcrypto-ubsan.a libslopcrypto.rlib
 RELEASE_SOURCES := LICENSE slopcrypto/vars.mk slopcrypto/library.mk \
                    $(shell find slopcrypto/include slopcrypto/src slopcrypto/rust \
                        -name '*.[ch]' -o -name '*.rs')
-# The package is for C programs built on Slopinux (D-261).
-RELEASE_PACKAGE := lib/libslopcrypto.a=build/lib/libslopcrypto.a \
-                   include/slopcrypto.h=slopcrypto/include/slopcrypto.h
+# The package is for C programs built on Slopinux (D-261). Its files are what recipe/ makes with the
+# slopcc that slopcc.release pins, not GCC's library (D-280).
+RELEASE_RECIPE  := lib/libslopcrypto.a include/slopcrypto.h
 UBSAN_PROGRAMS  := slopcrypto-test-ubsan
 
 # `make` builds the whole library, not only what the audited programs link.
