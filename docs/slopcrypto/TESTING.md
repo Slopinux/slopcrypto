@@ -69,9 +69,10 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
 ## What the targets run
 
 `make check` runs the three suites of this file, the static analysis of all C and Rust sources and a
-second build, also of the package's files. `make run-tests` runs `tests/slopcrypto/boot.sl`, which starts both test programs in the
-SDK's test image. `make release` writes the source archive, builds the library from it and makes and
-tries the package. All of them use what is built from `slopcrypto/`, never the older `slopcrypto` in `sdk/`
+second build, also of the package's files. `make run-tests` runs `tests/slopcrypto/boot.sl`, which
+starts both test programs in the SDK's test image. `make release` writes the source archive, builds the
+library from it and makes and tries the package. All of them use what is built from `slopcrypto/`,
+never the older `slopcrypto` in `sdk/`
 (D-263).
 
 `slopcrypto-test.sh` reads `__errno_location` from the `libsloplibc.a` that the tests link, because

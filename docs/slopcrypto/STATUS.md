@@ -21,13 +21,14 @@ Only verified facts, current state only: replace outdated text, do not add a log
 
 ### SPAM package
 
-- **State:** UNIT-TESTED
+- **State:** SYSTEM-TESTED; not published yet
 - **Implemented:** `include/slopcrypto.h` and `lib/libslopcrypto.a`, compiled by `slopcc` 0.1.2 with `-O1` and
   the recipe ([slopcrypto-001](DECISIONS.md))
 - **Tests:** `make package-test` runs all vectors with the library of the package and compares its conditional
   jumps with the list for `slopcc`; `make release` installs, updates and rolls back the package
-- **Missing:** the recipe did not run in SPAM's sandbox in QEMU yet
-  ([before a release](TESTING.md#before-a-release))
+- **Before a release:** the [step in QEMU](TESTING.md#before-a-release) was done on 2026-12-28 with `slopcc`
+  0.1.2 and `sloplibc` 0.1.0 from `dev`: `spam build` made the same library and header as `make release`,
+  and a program linked with them ran
 - **Known problems:** slower than the library compiled by GCC, by about 2 times for AES-128-GCM and 3 times
   for ChaCha20-Poly1305
 
@@ -38,7 +39,8 @@ None recorded besides *Known problems* above.
 ## Next tasks
 
 1. Independent review (none so far).
-2. The [step before a release](TESTING.md#before-a-release) in QEMU.
+2. The first release, 0.1.0. The [step before a release](TESTING.md#before-a-release) is needed again only if
+   `slopcrypto/`, `recipe/` or `slopcc.release` changes before the tag.
 3. Then the first release from this repository, 0.1.0. An owner sets the tag, signs the package and publishes it.
 4. In Slopinux/slopinux, make the SDK from a pinned release, and then remove the copy of these files
    ([what still ties them](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#what-still-ties-slopcrypto)).
