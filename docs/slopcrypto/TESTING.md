@@ -60,18 +60,17 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
   declared functions. This catches a changed layout, not a changed signature of a function;
   those are used by the suites of `sloptls` and `spam`.
 
-## In slopcrypto's own repository
+## What the targets run
 
-`make check` there runs both suites of this file, the static analysis of all C and Rust sources and a
+`make check` runs both suites of this file, the static analysis of all C and Rust sources and a
 second build. `make run-tests` runs `tests/slopcrypto/boot.sl`, which starts both test programs in the
 SDK's test image. `make release` writes the source archive, builds the library from it and makes the
 package. All of them use what is built from `slopcrypto/`, never the older `slopcrypto` in `sdk/`
 (D-263).
 
 `slopcrypto-test.sh` reads `__errno_location` from the `libsloplibc.a` that the tests link, because
-there are no objects of `sloplibc` there.
+there are no objects of `sloplibc` here.
 
-Here, `make split-test-slopcrypto` writes that repository and tries it ([TESTING.md](https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md)),
-and `make run-test-sdk` boots it. `slopcrypto-test-slopcc` and `slopcrypto-test-ubsan-slopcc`, which
-run the suite on the build by `slopcc`, stay in Slopinux/slopinux with
-`scripts/tests/slopcrypto-branches-slopcc.txt`.
+In Slopinux/slopinux, `make run-test-sdk` boots `tests/slopcrypto/boot.sl` too.
+`slopcrypto-test-slopcc` and `slopcrypto-test-ubsan-slopcc`, which run the suite on the build by
+`slopcc`, stay there with `scripts/tests/slopcrypto-branches-slopcc.txt`.

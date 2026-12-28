@@ -26,6 +26,9 @@ None recorded besides *Known problems* above.
 ## Next tasks
 
 1. Independent review (none so far).
-2. Move to its own repository ([the steps](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#moving-a-component), D-263).
-   What has to change before the files are removed here is
-   [listed](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#what-still-ties-slopcrypto).
+2. A recipe with which `slopcc` compiles the package. `make release` has none yet and packages GCC's library,
+   but every official package is to be there as source and binary (D-266).
+   [sloplibc's](https://github.com/Slopinux/sloplibc/tree/main/recipe) is the example.
+3. Then the first release from this repository, 0.1.0. An owner sets the tag, signs the package and publishes it.
+4. In Slopinux/slopinux, make the SDK from a pinned release, and then remove the copy of these files
+   ([what still ties them](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#what-still-ties-slopcrypto)).
