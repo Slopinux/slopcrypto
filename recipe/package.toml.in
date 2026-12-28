@@ -1,6 +1,7 @@
-# The slopcrypto package. release.py fills in the version. It has no recipe yet, as that of
-# sloplibc has none (D-261 in Slopinux/slopinux). It names no dependency, although a program that
-# links it also links sloplibc: today that comes with slopcc (D-263 there).
+# The slopcrypto package and its recipe. release.py fills in the version and the SHA-256 of the source
+# archive. The recipe takes only the headers of sloplibc, because a library is compiled and not
+# linked. The package names no dependency, although a program that links it also links sloplibc: today
+# that also comes with slopcc (D-263 in Slopinux/slopinux).
 [package]
 name = "slopcrypto"
 version = "@VERSION@"
@@ -11,5 +12,12 @@ architecture = ["x86_64"]
 
 [dependencies]
 runtime = []
-build = []
+build = ["slopcc@>=0.1.2,<0.2.0", "sloplibc"]
 optional = []
+
+[source]
+file = "slopcrypto-@VERSION@.tar.gz"
+sha256 = "@SHA256@"
+
+[build]
+script = "./build.sh"

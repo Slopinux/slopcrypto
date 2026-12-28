@@ -59,13 +59,20 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
   (`rust-abi.c`): Rust allocates it and C writes into it (#229). It also hashes "abc" through the
   declared functions. This catches a changed layout, not a changed signature of a function;
   those are used by the suites of `sloptls` and `spam`.
+- `make package-test` (part of `make check`; [slopcrypto-001](DECISIONS.md)) — the library that is in the
+  SPAM package, which `slopcc` compiles with the recipe. It links the vectors of `slopcrypto-test` with
+  exactly that library, takes the objects out of it, and runs `slopcrypto-test.sh` on both. The
+  conditional jumps are compared with `scripts/tests/slopcrypto-branches-slopcc.txt` in the place of
+  the table for GCC. The test program itself and `sloplibc` are compiled by GCC, also
+  `rsa-test-entry.o` and the `errno.o` that is checked. There is no UBSan build by `slopcc` here.
 
 ## What the targets run
 
-`make check` runs both suites of this file, the static analysis of all C and Rust sources and a
-second build. `make run-tests` runs `tests/slopcrypto/boot.sl`, which starts both test programs in the
-SDK's test image. `make release` writes the source archive, builds the library from it and makes the
-package. All of them use what is built from `slopcrypto/`, never the older `slopcrypto` in `sdk/`
+`make check` runs the three suites of this file, the static analysis of all C and Rust sources and a
+second build, also of the package's files. `make run-tests` runs `tests/slopcrypto/boot.sl`, which
+starts both test programs in the SDK's test image. `make release` writes the source archive, builds the
+library from it and makes and tries the package. All of them use what is built from `slopcrypto/`,
+never the older `slopcrypto` in `sdk/`
 (D-263).
 
 `slopcrypto-test.sh` reads `__errno_location` from the `libsloplibc.a` that the tests link, because
@@ -73,4 +80,21 @@ there are no objects of `sloplibc` here.
 
 In Slopinux/slopinux, `make run-test-sdk` boots `tests/slopcrypto/boot.sl` too.
 `slopcrypto-test-slopcc` and `slopcrypto-test-ubsan-slopcc`, which run the suite on the build by
-`slopcc`, stay there with `scripts/tests/slopcrypto-branches-slopcc.txt`.
+`slopcc`, stay there.
+
+`scripts/tests/slopcrypto-branches-slopcc.txt` is edited here. Slopinux/slopinux has a copy for those two
+suites, as it has one of `slopcrypto-test.sh` and `tests/slopcrypto/`. The copy goes when they take these
+files from a pinned commit of this repository. Until then a change here is made there too.
+
+## Before a release
+
+No suite here runs the recipe in SPAM's sandbox. So before an owner sets the tag, an agent does it in
+Slopinux in QEMU, as an ordinary user, with `slopcc` and `sloplibc` from the `dev` repository:
+
+1. Run `make release` here and put `build/release/recipe` into the image.
+2. In Slopinux, run `spam build ./recipe --sign-key KEY --output DIRECTORY` with a throwaway key, install the
+   package into a profile, and run `spam verify`.
+3. Both installed files must have the bytes of `build/release/tree/payload`. Link a program with the
+   installed header and library, and run it.
+
+[STATUS.md](STATUS.md) says when this was done last.

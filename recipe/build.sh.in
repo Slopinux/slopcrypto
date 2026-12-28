@@ -1,0 +1,23 @@
+#!/bin/slopsh
+# slopsh-version: 1
+#
+# Compiles libslopcrypto.a with slopcc and copies the header. `make release` runs this script too,
+# so the published package has the same files as one that a user builds. -O1 makes the ciphers about
+# five times as fast, and its output was reviewed (slopcrypto-001).
+set -eu
+
+tools=/deps/slopcc/bin
+obj=/build/obj
+cd /build/src/slopcrypto/..
+mkdir -p "$obj" "$DESTDIR/lib" "$DESTDIR/include"
+
+set --
+for source in slopcrypto/src/*.c; do
+    name=${source##*/}
+    name=${name%.c}
+    "$tools/slopcc" -O1 -c -I/deps/sloplibc/include -Islopcrypto/include -o "$obj/$name.o" "$source"
+    set -- "$@" "$obj/$name.o"
+done
+"$tools/sloparc" rcs "$DESTDIR/lib/libslopcrypto.a" "$@"
+cp slopcrypto/include/slopcrypto.h "$DESTDIR/include/slopcrypto.h"
+echo "built libslopcrypto.a of $# objects"
