@@ -1,8 +1,9 @@
 # slopcrypto decisions
 
-Decisions that apply only to slopcrypto. Numbers are shared with every other
-decision file; the rules and the index of all decisions are in
-[docs/DECISIONS.md](../DECISIONS.md).
+Decisions that apply only to slopcrypto. A new one takes the next number
+`slopcrypto-NNN`, beginning with 001. Those with a number `D-NNN` were made in
+Slopinux/slopinux; the rules and the index of these are in
+[docs/DECISIONS.md](https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md).
 
 ---
 
